@@ -1,0 +1,278 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{3536D1C9-50DE-44A3-B1B5-1347CDD6F15A}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>مشروع_فن_الحلويات</RootNamespace>
+    <AssemblyName>مشروع فن الحلويات</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Customers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Customers.Designer.cs">
+      <DependentUpon>Customers.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form1.Designer.cs">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formbg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formbg.Designer.cs">
+      <DependentUpon>Formbg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmPurchases.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmPurchases.Designer.cs">
+      <DependentUpon>FrmPurchases.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Home.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Home.Designer.cs">
+      <DependentUpon>Home.cs</DependentUpon>
+    </Compile>
+    <Compile Include="log.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="log.Designer.cs">
+      <DependentUpon>log.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="properties.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="properties.Designer.cs">
+      <DependentUpon>properties.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Report.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Report.Designer.cs">
+      <DependentUpon>Report.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Sales.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Sales.Designer.cs">
+      <DependentUpon>Sales.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ScreenFit.cs" />
+    <Compile Include="Settaing.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Settaing.Designer.cs">
+      <DependentUpon>Settaing.cs</DependentUpon>
+    </Compile>
+    <Compile Include="stor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="stor.Designer.cs">
+      <DependentUpon>stor.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Customers.resx">
+      <DependentUpon>Customers.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form1.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formbg.resx">
+      <DependentUpon>Formbg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmPurchases.resx">
+      <DependentUpon>FrmPurchases.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Home.resx">
+      <DependentUpon>Home.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="log.resx">
+      <DependentUpon>log.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Include="Report.resx">
+      <DependentUpon>Report.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Sales.resx">
+      <DependentUpon>Sales.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Settaing.resx">
+      <DependentUpon>Settaing.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="stor.resx">
+      <DependentUpon>stor.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="app.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\User Menu Female_128px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lokpng.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lokpng1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\male_user_96px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\User Menu Female_128px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lock_48px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\male_user_96px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\oa.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Ey.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\user_48px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\lock_48px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\eye_48px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\settings_96px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\synchronize_100px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\add_60px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\purchase_order_80px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\supplier_200px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\warehouse_240px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\warehouse_160px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\cash_register_80px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\cash_register_200px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\cash_in_hand_80px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\walking_48px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\oa1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\warehouse_160px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\search_100px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\open_box_128px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\search_100px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\search_100px2.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\print_200px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\close_100px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\cash_register_80px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Image_128px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\cash_register_200px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\combo_chart_80px.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\purchase_order_80px1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\barcode_reader_100px.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

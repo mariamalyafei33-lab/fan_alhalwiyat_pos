@@ -1,0 +1,19 @@
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\bin\Debug\مشروع فن الحلويات.exe
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\bin\Debug\مشروع فن الحلويات.pdb
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع فن الحلويات.csproj.AssemblyReference.cache
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Form1.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Properties.Resources.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع فن الحلويات.csproj.GenerateResource.cache
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع فن الحلويات.csproj.CoreCompileInputs.cache
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع فن الحلويات.exe
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع فن الحلويات.pdb
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.log.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\bin\Debug\مشروع فن الحلويات.exe.config
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Home.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.FrmPurchases.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.stor.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Sales.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Settaing.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Report.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Customers.resources
+C:\Users\amazon\source\repos\مشروع فن الحلويات\مشروع فن الحلويات\obj\Debug\مشروع_فن_الحلويات.Formbg.resources
