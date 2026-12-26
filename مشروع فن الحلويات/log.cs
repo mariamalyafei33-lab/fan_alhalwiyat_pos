@@ -64,13 +64,14 @@ namespace مشروع_فن_الحلويات
 
         private void log_Load(object sender, EventArgs e)
         {
+            /*
             if (!string.IsNullOrEmpty(Properties.Settings.Default.SavedUser))
             {
-              textBox_user.Text= Properties.Settings.Default.SavedUser;
+                textBox_user.Text = Properties.Settings.Default.SavedUser;
                 textBox_pass.Text = Properties.Settings.Default.SavedPass;
-
-                checkBox_save.Checked=true;
+                checkBox_save.Checked = true;
             }
+            */
         }
 
         private void textBox_user_TextChanged_1(object sender, EventArgs e)

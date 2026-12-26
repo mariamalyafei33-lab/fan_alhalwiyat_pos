@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.label1 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
@@ -38,12 +39,12 @@
             this.textBox2 = new System.Windows.Forms.TextBox();
             this.textBox3 = new System.Windows.Forms.TextBox();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.buttonAdd = new System.Windows.Forms.Button();
+            this.btnAddCust = new System.Windows.Forms.Button();
             this.buttondaalet = new System.Windows.Forms.Button();
             this.buttontadyl = new System.Windows.Forms.Button();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.label5 = new System.Windows.Forms.Label();
-            this.textBox4 = new System.Windows.Forms.TextBox();
+            this.panlBar = new System.Windows.Forms.TextBox();
             this.button4 = new System.Windows.Forms.Button();
             this.button5 = new System.Windows.Forms.Button();
             this.button6 = new System.Windows.Forms.Button();
@@ -57,11 +58,14 @@
             this.resuilt = new System.Windows.Forms.TextBox();
             this.comboBoxmn = new System.Windows.Forms.ComboBox();
             this.textBoxAmout = new System.Windows.Forms.TextBox();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
+            this.panelBg = new System.Windows.Forms.Panel();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.groupBox2.SuspendLayout();
+            this.panelBg.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
@@ -163,7 +167,7 @@
             // panel1
             // 
             this.panel1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.panel1.Controls.Add(this.buttonAdd);
+            this.panel1.Controls.Add(this.btnAddCust);
             this.panel1.Controls.Add(this.buttondaalet);
             this.panel1.Controls.Add(this.buttontadyl);
             this.panel1.Location = new System.Drawing.Point(829, 14);
@@ -172,19 +176,19 @@
             this.panel1.Size = new System.Drawing.Size(438, 243);
             this.panel1.TabIndex = 4;
             // 
-            // buttonAdd
+            // btnAddCust
             // 
-            this.buttonAdd.BackColor = System.Drawing.Color.Navy;
-            this.buttonAdd.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.buttonAdd.ForeColor = System.Drawing.Color.White;
-            this.buttonAdd.Location = new System.Drawing.Point(209, 3);
-            this.buttonAdd.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.buttonAdd.Name = "buttonAdd";
-            this.buttonAdd.Size = new System.Drawing.Size(224, 59);
-            this.buttonAdd.TabIndex = 5;
-            this.buttonAdd.Text = "اضافه عميل جديد";
-            this.buttonAdd.UseVisualStyleBackColor = false;
-            this.buttonAdd.Click += new System.EventHandler(this.button1_Click);
+            this.btnAddCust.BackColor = System.Drawing.Color.Navy;
+            this.btnAddCust.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddCust.ForeColor = System.Drawing.Color.White;
+            this.btnAddCust.Location = new System.Drawing.Point(209, 3);
+            this.btnAddCust.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.btnAddCust.Name = "btnAddCust";
+            this.btnAddCust.Size = new System.Drawing.Size(224, 59);
+            this.btnAddCust.TabIndex = 5;
+            this.btnAddCust.Text = "اضافه عميل جديد";
+            this.btnAddCust.UseVisualStyleBackColor = false;
+            this.btnAddCust.Click += new System.EventHandler(this.btnAddCust_Click);
             // 
             // buttondaalet
             // 
@@ -198,7 +202,7 @@
             this.buttondaalet.TabIndex = 5;
             this.buttondaalet.Text = "حذف عميل";
             this.buttondaalet.UseVisualStyleBackColor = false;
-            this.buttondaalet.Click += new System.EventHandler(this.button1_Click);
+            this.buttondaalet.Click += new System.EventHandler(this.buttondaalet_Click);
             // 
             // buttontadyl
             // 
@@ -212,81 +216,83 @@
             this.buttontadyl.TabIndex = 5;
             this.buttontadyl.Text = "تعديل بيانات العميل";
             this.buttontadyl.UseVisualStyleBackColor = false;
-            this.buttontadyl.Click += new System.EventHandler(this.button1_Click);
+            this.buttontadyl.Click += new System.EventHandler(this.buttontadyl_Click);
             // 
             // dataGridView1
             // 
+            this.dataGridView1.AllowUserToAddRows = false;
+            this.dataGridView1.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dataGridView1.BackgroundColor = System.Drawing.Color.White;
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView1.Location = new System.Drawing.Point(13, 263);
+            this.dataGridView1.Location = new System.Drawing.Point(13, 242);
             this.dataGridView1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.RowHeadersWidth = 62;
             this.dataGridView1.RowTemplate.Height = 29;
-            this.dataGridView1.Size = new System.Drawing.Size(1267, 300);
+            this.dataGridView1.Size = new System.Drawing.Size(1280, 311);
             this.dataGridView1.TabIndex = 5;
+            this.dataGridView1.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellClick);
+            this.dataGridView1.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             // 
             // label5
             // 
             this.label5.AutoSize = true;
             this.label5.ForeColor = System.Drawing.Color.White;
-            this.label5.Location = new System.Drawing.Point(1133, 587);
+            this.label5.Location = new System.Drawing.Point(1139, 598);
             this.label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(145, 22);
             this.label5.TabIndex = 1;
             this.label5.Text = "اجمالي الديوان:";
             // 
-            // textBox4
+            // panlBar
             // 
-            this.textBox4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.textBox4.Location = new System.Drawing.Point(814, 580);
-            this.textBox4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(308, 29);
-            this.textBox4.TabIndex = 2;
+            this.panlBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.panlBar.Location = new System.Drawing.Point(12, 4);
+            this.panlBar.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.panlBar.Name = "panlBar";
+            this.panlBar.Size = new System.Drawing.Size(308, 29);
+            this.panlBar.TabIndex = 2;
             // 
             // button4
             // 
             this.button4.BackColor = System.Drawing.Color.Navy;
             this.button4.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button4.ForeColor = System.Drawing.Color.White;
-            this.button4.Location = new System.Drawing.Point(577, 580);
+            this.button4.Location = new System.Drawing.Point(575, 587);
             this.button4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(229, 44);
             this.button4.TabIndex = 5;
             this.button4.Text = "كشف حساب تفصيلي";
             this.button4.UseVisualStyleBackColor = false;
-            this.button4.Click += new System.EventHandler(this.button1_Click);
             // 
             // button5
             // 
             this.button5.BackColor = System.Drawing.Color.Navy;
             this.button5.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button5.ForeColor = System.Drawing.Color.White;
-            this.button5.Location = new System.Drawing.Point(340, 580);
+            this.button5.Location = new System.Drawing.Point(338, 587);
             this.button5.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.button5.Name = "button5";
             this.button5.Size = new System.Drawing.Size(229, 44);
             this.button5.TabIndex = 5;
             this.button5.Text = "سداد جزء من الديون";
             this.button5.UseVisualStyleBackColor = false;
-            this.button5.Click += new System.EventHandler(this.button1_Click);
             // 
             // button6
             // 
             this.button6.BackColor = System.Drawing.Color.Navy;
             this.button6.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button6.ForeColor = System.Drawing.Color.White;
-            this.button6.Location = new System.Drawing.Point(103, 580);
+            this.button6.Location = new System.Drawing.Point(101, 587);
             this.button6.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.button6.Name = "button6";
             this.button6.Size = new System.Drawing.Size(229, 44);
             this.button6.TabIndex = 5;
             this.button6.Text = "اغلاق";
             this.button6.UseVisualStyleBackColor = false;
-            this.button6.Click += new System.EventHandler(this.button1_Click);
+            this.button6.Click += new System.EventHandler(this.button6_Click);
             // 
             // groupBox2
             // 
@@ -341,7 +347,6 @@
             this.buttonConvert.TabIndex = 5;
             this.buttonConvert.Text = "تحويل  العملةApl";
             this.buttonConvert.UseVisualStyleBackColor = false;
-            this.buttonConvert.Click += new System.EventHandler(this.button1_Click);
             // 
             // label7
             // 
@@ -405,12 +410,27 @@
             this.textBoxAmout.Size = new System.Drawing.Size(205, 29);
             this.textBoxAmout.TabIndex = 2;
             // 
+            // timer1
+            // 
+            this.timer1.Interval = 15;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
+            // 
+            // panelBg
+            // 
+            this.panelBg.BackColor = System.Drawing.Color.Green;
+            this.panelBg.Controls.Add(this.panlBar);
+            this.panelBg.Location = new System.Drawing.Point(804, 595);
+            this.panelBg.Name = "panelBg";
+            this.panelBg.Size = new System.Drawing.Size(328, 36);
+            this.panelBg.TabIndex = 7;
+            // 
             // Customers
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 22F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.SteelBlue;
             this.ClientSize = new System.Drawing.Size(1281, 739);
+            this.Controls.Add(this.panelBg);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.label5);
             this.Controls.Add(this.button6);
@@ -419,7 +439,6 @@
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.groupBox1);
-            this.Controls.Add(this.textBox4);
             this.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -434,6 +453,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.groupBox2.ResumeLayout(false);
             this.groupBox2.PerformLayout();
+            this.panelBg.ResumeLayout(false);
+            this.panelBg.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -452,11 +473,11 @@
         private System.Windows.Forms.NumericUpDown numericUpDown1;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Button buttontadyl;
-        private System.Windows.Forms.Button buttonAdd;
+        private System.Windows.Forms.Button btnAddCust;
         private System.Windows.Forms.Button buttondaalet;
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox textBox4;
+        private System.Windows.Forms.TextBox panlBar;
         private System.Windows.Forms.Button button4;
         private System.Windows.Forms.Button button5;
         private System.Windows.Forms.Button button6;
@@ -470,5 +491,7 @@
         private System.Windows.Forms.ComboBox comboBoxmn;
         private System.Windows.Forms.TextBox textBoxAmout;
         private System.Windows.Forms.Button buttonConvert;
+        private System.Windows.Forms.Timer timer1;
+        private System.Windows.Forms.Panel panelBg;
     }
 }

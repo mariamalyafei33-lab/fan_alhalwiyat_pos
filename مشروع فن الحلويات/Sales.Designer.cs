@@ -65,6 +65,8 @@
             this.backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
             this.label5 = new System.Windows.Forms.Label();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.label7 = new System.Windows.Forms.Label();
+            this.cbCust = new System.Windows.Forms.ComboBox();
             this.button19 = new System.Windows.Forms.Button();
             this.textDiscount = new System.Windows.Forms.TextBox();
             this.textPaid = new System.Windows.Forms.TextBox();
@@ -87,9 +89,7 @@
             this.dgvCart = new System.Windows.Forms.DataGridView();
             this.backgroundWorker2 = new System.ComponentModel.BackgroundWorker();
             this.printDocument1 = new System.Drawing.Printing.PrintDocument();
-            this.cbCust = new System.Windows.Forms.ComboBox();
             this.colorDialog1 = new System.Windows.Forms.ColorDialog();
-            this.label7 = new System.Windows.Forms.Label();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSales)).BeginInit();
@@ -166,7 +166,6 @@
             this.button7.TabIndex = 0;
             this.button7.Text = "الطالبات الناقصة";
             this.button7.UseVisualStyleBackColor = false;
-            this.button7.Click += new System.EventHandler(this.button7_Click);
             // 
             // button6
             // 
@@ -577,6 +576,25 @@
             this.groupBox1.Text = "ادارة الدفع والفاتورة";
             this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
             // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(159, 538);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(96, 19);
+            this.label7.TabIndex = 21;
+            this.label7.Text = "اسم العميل";
+            // 
+            // cbCust
+            // 
+            this.cbCust.FormattingEnabled = true;
+            this.cbCust.Location = new System.Drawing.Point(20, 530);
+            this.cbCust.Name = "cbCust";
+            this.cbCust.Size = new System.Drawing.Size(131, 27);
+            this.cbCust.TabIndex = 20;
+            this.cbCust.DropDown += new System.EventHandler(this.cbCust_DropDown);
+            this.cbCust.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cbCust_KeyDown);
+            // 
             // button19
             // 
             this.button19.BackColor = System.Drawing.Color.Red;
@@ -789,24 +807,6 @@
             // printDocument1
             // 
             this.printDocument1.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.printDocument1_PrintPage);
-            // 
-            // cbCust
-            // 
-            this.cbCust.FormattingEnabled = true;
-            this.cbCust.Location = new System.Drawing.Point(20, 530);
-            this.cbCust.Name = "cbCust";
-            this.cbCust.Size = new System.Drawing.Size(131, 27);
-            this.cbCust.TabIndex = 20;
-            this.cbCust.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cbCust_KeyDown);
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(159, 538);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(96, 19);
-            this.label7.TabIndex = 21;
-            this.label7.Text = "اسم العميل";
             // 
             // Sales
             // 

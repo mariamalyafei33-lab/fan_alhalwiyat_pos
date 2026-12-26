@@ -31,6 +31,7 @@ namespace مشروع_فن_الحلويات
         private void Sales_Load(object sender, EventArgs e)
 
         {
+            LoadCust();
             comboBox1.Items.Clear();
             comboBox1.Items.AddRange(new string[] { "نقد", "كريمي", "ون كاش", "جيب", "آجل" });
             comboBox1.SelectedIndex = 0; // اختيار "نقد" افتراضياً
@@ -209,91 +210,130 @@ private void CalculateTotals()
 
         private void buttonPrint_Click(object sender, EventArgs e)
         {
-            if (dgvCart.Rows.Count == 0 || (dgvCart.Rows.Count == 1 && dgvCart.Rows[0].IsNewRow))
+         if (dgvCart.Rows.Count == 0) // التأكد أن السلة ليست فارغة
             {
-                MessageBox.Show("سلة المشتريات فارغة!", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("السلة فارغة، أضيفي أصناف أولاً.");
                 return;
             }
 
-            // قراءة الأرقام بأمان حتى لو كانت إشارة السالب في اليمين بسبب اللغة العربية
-            decimal.TryParse(textTotal.Text.Replace("-", "").Trim(), out decimal total);
-            decimal.TryParse(textDiscount.Text.Replace("-", "").Trim(), out decimal discount);
-            decimal.TryParse(textNet.Text.Replace("-", "").Trim(), out decimal net);
-            decimal.TryParse(textPaid.Text.Replace("-", "").Trim(), out decimal paid);
-            decimal remaining = paid - net;
+            string payMethod = comboBox1.Text.Trim(); // طريقة الدفع (نقد / كريمي / آجل)
+            if (string.IsNullOrEmpty(payMethod)) payMethod = "نقد"; // افتراضي نقد لو فاضي
 
-            string conStr = @"Server=MARIEM\SQLEXPRESS;Database=FanAlHalawiyatDB;Integrated Security=True;";
+            decimal net = 0, paid = 0;
+            decimal.TryParse(textNet.Text, out net);
+            decimal.TryParse(textPaid.Text, out paid);
+            decimal rem = net - paid; // المتبقي (الدين)
 
-            try
+            string custText = cbCust.Text.Trim();
+            bool isSpecificCust = cbCust.SelectedValue != null && custText != "" && custText != "عميل نقدي";
+
+            // لو اختارت "آجل" أو في مبلغ متبقي، لازم تختار اسم عميل
+            if ((payMethod == "آجل" || rem > 0) && !isSpecificCust)
             {
-                using (SqlConnection con = new SqlConnection(conStr))
+                MessageBox.Show("في حالة البيع الآجل أو وجود متبقي، يرجى اختيار اسم العميل أولاً.");
+                return;
+            }
+
+            // زيادة الدين في قاعدة البيانات لو في متبقي ومختارين عميل محدد
+            if (rem > 0 && isSpecificCust)
+            {
+                int custId = Convert.ToInt32(cbCust.SelectedValue);
+                try
                 {
-                    con.Open();
-
-                    // 1. حفظ رأس الفاتورة وجلب رقم الفاتورة الجديد
-                    string invQuery = @"INSERT INTO SalesInvoices (TotalAmount, Discount, NetAmount, PaidAmount, RemainingAmount, CustID, PayType) 
-                    VALUES (@t, @d, @n, @p, @r, @cid, @pt);
-                    SELECT CAST(SCOPE_IDENTITY() AS INT);";
-                    SqlCommand cmdInv = new SqlCommand(invQuery, con);
-                    cmdInv.Parameters.AddWithValue("@t", total);
-                    cmdInv.Parameters.AddWithValue("@d", discount);
-                    cmdInv.Parameters.AddWithValue("@n", net);
-                    cmdInv.Parameters.AddWithValue("@p", paid);
-                    cmdInv.Parameters.AddWithValue("@cid", (cbCust.SelectedValue != null && Convert.ToInt32(cbCust.SelectedValue) > 0) ? cbCust.SelectedValue : (object)DBNull.Value);
-                    cmdInv.Parameters.AddWithValue("@pt", comboBox1.Text);
-                    cmdInv.Parameters.AddWithValue("@r", remaining);
-
-
-                    currentInvoiceID = Convert.ToInt32(cmdInv.ExecuteScalar());
-
-                    // 2. حفظ تفاصيل كل صنف وتنقيص الكمية من المخزون بأمان
-                    foreach (DataGridViewRow row in dgvCart.Rows)
+                    using (SqlConnection con = new SqlConnection(connectionString))
                     {
-                        if (row.IsNewRow) continue;
-
-                        int.TryParse(row.Cells[0].Value?.ToString(), out int prodId);
-                        string prodName = row.Cells[1].Value?.ToString() ?? "";
-                        decimal.TryParse(row.Cells[2].Value?.ToString(), out decimal qty);
-                        decimal.TryParse(row.Cells[3].Value?.ToString(), out decimal price);
-                        decimal.TryParse(row.Cells[4].Value?.ToString(), out decimal subTotal);
-                        
-                        string detQuery = @"INSERT INTO SalesDetails (InvoiceID, ProductID, ProductName, Quantity, UnitPrice, SubTotal)
-                                VALUES (@invId, @pId, @pName, @qty, @price, @sub)";
-                        SqlCommand cmdDet = new SqlCommand(detQuery, con);
-                        cmdDet.Parameters.AddWithValue("@invId", currentInvoiceID);
-                        cmdDet.Parameters.AddWithValue("@pId", prodId);
-                        cmdDet.Parameters.AddWithValue("@pName", prodName);
-                        cmdDet.Parameters.AddWithValue("@qty", qty);
-                        cmdDet.Parameters.AddWithValue("@price", price);
-                        cmdDet.Parameters.AddWithValue("@sub", subTotal);
-                        cmdDet.ExecuteNonQuery();
-
-                        // تنقيص المخزون
-                        SqlCommand cmdStock = new SqlCommand("UPDATE Products SET StockQty = StockQty - @qty WHERE ProductID = @pId", con);
-                        cmdStock.Parameters.AddWithValue("@qty", qty);
-                        cmdStock.Parameters.AddWithValue("@pId", prodId);
-                        cmdStock.ExecuteNonQuery();
+                        SqlCommand cmd = new SqlCommand(
+                            "UPDATE Customers SET Debt = ISNULL(Debt, 0) + @rem WHERE CustID = @id", con);
+                        cmd.Parameters.AddWithValue("@rem", rem);
+                        cmd.Parameters.AddWithValue("@id", custId);
+                        con.Open();
+                        cmd.ExecuteNonQuery();
                     }
                 }
-
-                // 3. إرسال الفاتورة مباشرة للطابعة
-                printDocument1.Print();
-
-                MessageBox.Show("تم حفظ الفاتورة رقم #" + currentInvoiceID + " وإرسالها للطباعة بنجاح!", "تم البيع", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                // 4. تفريغ السلة والحقول
-                dgvCart.Rows.Clear();
-                textTotal.Clear();
-                textDiscount.Clear();
-                textNet.Clear();
-                textPaid.Clear();
-                textRemaining.Clear();
+                catch (Exception ex)
+                {
+                    MessageBox.Show("خطأ في تحديث دين العميل: " + ex.Message);
+                    return;
+                }
             }
-            catch (Exception ex)
+            // ضبط مقاس الورقة على رول الطابعة الحرارية (80mm)
+            int w = 280;
+            int h = 380 + (dgvCart.Rows.Count * 30);
+            printDocument1.DefaultPageSettings.PaperSize = new System.Drawing.Printing.PaperSize("Thermal80", w, h);
+
+            // إنشاء نافذة المعاينة بالمقاس الحقيقي
+            Form f = new Form();
+            f.Text = "معاينة الفاتورة";
+            f.Size = new Size(340, 580);
+            f.StartPosition = FormStartPosition.CenterScreen;
+            f.FormBorderStyle = FormBorderStyle.FixedDialog;
+            f.MaximizeBox = false;
+            f.MinimizeBox = false;
+
+            PrintPreviewControl ppc = new PrintPreviewControl();
+            ppc.Document = printDocument1;
+            ppc.Dock = DockStyle.Fill;
+            ppc.Zoom = 1.0;
+
+            Panel pnl = new Panel();
+            pnl.Dock = DockStyle.Bottom;
+            pnl.Height = 52;
+            pnl.BackColor = Color.WhiteSmoke;
+
+            Button btnOk = new Button();
+            btnOk.Text = "موافق وطباعة";
+            btnOk.BackColor = Color.SeaGreen;
+            btnOk.ForeColor = Color.White;
+            btnOk.Size = new Size(135, 36);
+            btnOk.Location = new Point(175, 8);
+            btnOk.Click += (s, ev) => { f.DialogResult = DialogResult.OK; };
+            
+
+            Button btnCancel = new Button();
+            btnCancel.Text = "إلغاء وتعديل";
+            btnCancel.BackColor = Color.Crimson;
+            btnCancel.ForeColor = Color.White;
+            btnCancel.Size = new Size(135, 36);
+            btnCancel.Location = new Point(15, 8);
+            btnCancel.Click += (s, ev) => { f.DialogResult = DialogResult.Cancel;  };
+            try
             {
-                MessageBox.Show("حدث خطأ أثناء حفظ أو طباعة الفاتورة:\n" + ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                pnl.Controls.Add(btnOk);
+                pnl.Controls.Add(btnCancel);
+                f.Controls.Add(ppc);
+                f.Controls.Add(pnl);
             }
+            catch(Exception err) {
+                MessageBox.Show(err.Message);
+            }
+            // إذا ضغط موافق: يقفل المعاينة ويحفظ PDF على سطح المكتب مباشرة
+            if (f.ShowDialog() == DialogResult.OK)
+            {
+              
+                try
+                {
+
+                    string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                    string filePath = System.IO.Path.Combine(desktop, "فاتورة_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf");
+
+                    printDocument1.PrinterSettings.PrinterName = "Microsoft Print to PDF";
+                    printDocument1.PrinterSettings.PrintToFile = true;
+                    printDocument1.PrinterSettings.PrintFileName = filePath;
+
+                    printDocument1.Print();
+                    MessageBox.Show("تم حفظ الفاتورة PDF على سطح المكتب");
+                }
+                catch (Exception err){ 
+                    MessageBox.Show("سبب الخطا:"+err.Message);
+                }
+            }
+
+
         }
+            
+        
+
+
 
         private void buttonCancel_Click(object sender, EventArgs e)
         {
@@ -629,125 +669,140 @@ private void CalculateTotals()
 
         private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
         {
+            // أداة الرسم التي نستخدمها لكتابة النصوص ورسم الخطوط على ورقة الفاتورة
             Graphics g = e.Graphics;
-            Font titleFont = new Font("Tahoma", 13, FontStyle.Bold);
-            Font headerFont = new Font("Tahoma", 8.5f, FontStyle.Bold);
-            Font bodyFont = new Font("Tahoma", 8.5f, FontStyle.Regular);
-            Brush brush = Brushes.Black;
+            // تحسين وضوح الخطوط والأشكال عند الطباعة
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-            int y = 15;
-            int width = 280; // عرض ورق الكاشير الحراري 80mm
-            StringFormat center = new StringFormat() { Alignment = StringAlignment.Center };
-            StringFormat right = new StringFormat() { Alignment = StringAlignment.Far };
-            StringFormat left = new StringFormat() { Alignment = StringAlignment.Near };
+            // تعريف الخطوط والألوان المستخدمة في الفاتورة
+            Font titleFont = new Font("Arial", 16, FontStyle.Bold);    // خط كبير وعريض لاسم المحل
+            Font headerFont = new Font("Arial", 11, FontStyle.Bold);    // خط عريض للعناوين المهمة
+            Font textFont = new Font("Arial", 10, FontStyle.Regular); // خط عادي للنصوص والأرقام
+            Brush black = Brushes.Black;                            // لون الكتابة (أسود)
+            Pen linePen = new Pen(Color.Black, 1);                  // قلم لرسم الخطوط الفاصلة بسُمك 1
 
-            // ترويسة الفاتورة
-            g.DrawString("متجر فن الحلويات", titleFont, brush, width / 2, y, center);
+            // إعداد محاذاة النص من اليمين لليسار (للغة العربية)
+            StringFormat sfRight = new StringFormat();
+            sfRight.Alignment = StringAlignment.Far;                    // بداية النص من اليمين
+            sfRight.FormatFlags = StringFormatFlags.DirectionRightToLeft;
+
+            // إعداد محاذاة النص في المنتصف
+            StringFormat sfCenter = new StringFormat();
+            sfCenter.Alignment = StringAlignment.Center;                // توسيط النص
+            sfCenter.FormatFlags = StringFormatFlags.DirectionRightToLeft;
+
+            // تحديد هوامش الصفحة ونقطة البداية
+            int left = 40;                         // هامش اليسار
+            int right = e.PageBounds.Width - 40;    // هامش اليمين
+            int width = right - left;               // العرض الكلي المتاح للكتابة داخل الهوامش
+            int y = 30;                         // المسافة من أعلى الصفحة (كل ما زدنا y ننزل سطر)
+
+            // 1) طباعة ترويسة المحل والتاريخ
+            g.DrawString("المتجر فن الحلويات", titleFont, black, new RectangleF(left, y, width, 35), sfCenter);
+            y += 38; // النزول 38 بكسل للسطر التالي
+            g.DrawString("التاريخ: " + DateTime.Now.ToString("yyyy/MM/dd  hh:mm tt"), textFont, black, new RectangleF(left, y, width, 24), sfRight);
+            y += 24;
+
+            // طباعة طريقة الدفع (إذا كانت فارغة نعتبرها "نقد" افتراضياً)
+            string payMethod = string.IsNullOrEmpty(comboBox1.Text.Trim()) ? "نقد" : comboBox1.Text.Trim();
+            g.DrawString("طريقة الدفع: " + payMethod, headerFont, black, new RectangleF(left, y, width, 24), sfRight);
+            y += 24;
+
+            // طباعة اسم العميل فقط إذا تم اختيار عميل (وما يطبع لو فاضي أو "عميل نقدي")
+            string custName = cbCust.Text.Trim();
+            if (!string.IsNullOrEmpty(custName) && custName != "عميل نقدي")
+            {
+                g.DrawString("العميل: " + custName, headerFont, black, new RectangleF(left, y, width, 24), sfRight);
+                y += 26;
+            }
+
+            y += 6;
+            g.DrawLine(linePen, left, y, right, y); // رسم خط فاصل أفقي
+            y += 8;
+
+            // 2) تقسيم عرض الفاتورة إلى 4 أعمدة بنسب ثابتة حتى لا تتداخل فوق بعض
+            int wItem = (int)(width * 0.44);              // 44% من العرض لاسم الصنف
+            int wPrice = (int)(width * 0.18);              // 18% من العرض للسعر
+            int wQty = (int)(width * 0.16);              // 16% من العرض للكمية
+            int wTotal = width - (wItem + wPrice + wQty);  // الباقي (22%) للإجمالي
+
+            // حساب نقطة البداية (X) لكل عمود من اليمين إلى اليسار
+            int xItem = right - wItem;  // بداية عمود الصنف
+            int xPrice = xItem - wPrice; // بداية عمود السعر
+            int xQty = xPrice - wQty;  // بداية عمود الكمية
+            int xTotal = left;           // بداية عمود الإجمالي
+
+            // طباعة عناوين الأعمدة في نفس السطر (y)
+            g.DrawString("الصنف", headerFont, black, new RectangleF(xItem, y, wItem, 26), sfRight);
+            g.DrawString("السعر", headerFont, black, new RectangleF(xPrice, y, wPrice, 26), sfCenter);
+            g.DrawString("الكمية", headerFont, black, new RectangleF(xQty, y, wQty, 26), sfCenter);
+            g.DrawString("الإجمالي", headerFont, black, new RectangleF(xTotal, y, wTotal, 26), sfCenter);
             y += 28;
-            g.DrawString("فاتورة مبيعات رقم: #" + currentInvoiceID, headerFont, brush, width / 2, y, center);
-            y += 20;
-            g.DrawString("التاريخ: " + DateTime.Now.ToString("yyyy/MM/dd  hh:mm:ss tt"), bodyFont, brush, width / 2, y, center);
-            y += 20;
-            g.DrawString("طريقة الدفع: " + comboBox1.Text, headerFont, brush, width / 2, y, center);
-            y += 22;
-            g.DrawLine(Pens.Black, 5, y, width - 5, y);
+            g.DrawLine(linePen, left, y, right, y); // خط فاصل تحت العناوين
             y += 8;
 
-            // عناوين الأعمدة بمسافات متباعدة تمنع التداخل نهائياً
-            g.DrawString("الصنف", headerFont, brush, width - 8, y, right);
-            g.DrawString("الكمية", headerFont, brush, 95, y, right);
-            g.DrawString("الإجمالي", headerFont, brush, 8, y, left);
-            y += 20;
-            g.DrawLine(Pens.Black, 5, y, width - 5, y);
-            y += 8;
-
-            // طباعة الأصناف والكميات وإجمالي كل صنف بوضوح
+            // 3) حلقة تكرار لقراءة كل صف (صنف) من جدول السلة dgvCart وطباعته
             foreach (DataGridViewRow row in dgvCart.Rows)
             {
-                if (row.IsNewRow) continue;
+                if (row.IsNewRow) continue; // تجاهل الصف الفارغ الأخير في الجدول
 
-                // تخطي عمود زر الحذف X إن وجد في أول خلية وقراءة الصنف والكمية والإجمالي بدقة
-                int offset = (row.Cells[0].Value?.ToString() == "X" || row.Cells[0].Value?.ToString() == "x") ? 1 : 0;
+                // قراءة القيم من الأعمدة (0 الرقم، 1 اسم الصنف، 2 السعر، 3 الكمية، 4 الإجمالي)
+                string name = row.Cells[1].Value?.ToString() ?? "";
+                string price = row.Cells[2].Value?.ToString() ?? "0";
+                string qty = row.Cells[3].Value?.ToString() ?? "0";
+                string total = row.Cells[4].Value?.ToString() ?? "0";
+                // رسم بيانات الصنف داخل نفس المربعات المخصصة لكل عمود
+                g.DrawString(name, textFont, black, new RectangleF(xItem, y, wItem, 26), sfRight);
+                g.DrawString(price, textFont, black, new RectangleF(xPrice, y, wPrice, 26), sfCenter);
+                g.DrawString(qty, textFont, black, new RectangleF(xQty, y, wQty, 26), sfCenter);
+                g.DrawString(total, textFont, black, new RectangleF(xTotal, y, wTotal, 26), sfCenter);
 
-                string pName = row.Cells.Count > offset + 1 ? (row.Cells[offset + 1].Value?.ToString() ?? "") : "";
-                string pQty = row.Cells.Count > offset + 2 ? (row.Cells[offset + 2].Value?.ToString() ?? "1") : "1";
-                string pSub = row.Cells.Count > offset + 4 ? (row.Cells[offset + 4].Value?.ToString() ?? "0") : "0";
-
-                // تقصير الاسم الطويل حتى لا يلامس عمود الكمية
-                if (pName.Length > 15) pName = pName.Substring(0, 15) + "..";
-
-                g.DrawString(pName, bodyFont, brush, width - 8, y, right);
-                g.DrawString(pQty, bodyFont, brush, 95, y, right);
-                g.DrawString(pSub, bodyFont, brush, 8, y, left);
-                y += 22;
+                y += 28; // النزول 28 بكسل لطباعة الصنف التالي بمسافة مريحة
             }
 
-            y += 5;
-            g.DrawLine(Pens.Black, 5, y, width - 5, y);
-            y += 10;
+            y += 8;
+            g.DrawLine(linePen, left, y, right, y); // خط فاصل قبل قسم الإجماليات
+            y += 14;
 
-            // الإجماليات
-            string discText = (textDiscount.Text == "") ? "0" : textDiscount.Text;
-            string paidText = (textPaid.Text == "") ? "0" : textPaid.Text;
+            // 4) تحويل النصوص في مربعات الإجماليات إلى أرقام عشرية (decimal)
+            decimal totalVal = 0, discVal = 0, netVal = 0, paidVal = 0, remVal = 0;
+            decimal.TryParse(textTotal.Text, out totalVal);
+            decimal.TryParse(textDiscount.Text, out discVal);
+            decimal.TryParse(textNet.Text, out netVal);
+            decimal.TryParse(textPaid.Text, out paidVal);
+            decimal.TryParse(textRemaining.Text, out remVal);
 
-            g.DrawString("الإجمالي: " + textTotal.Text, headerFont, brush, width - 8, y, right); y += 20;
-            g.DrawString("الخصم: " + discText + "%", bodyFont, brush, width - 8, y, right); y += 20;
-            g.DrawString("الصافي النهائي: " + textNet.Text, headerFont, brush, width - 8, y, right); y += 20;
-            g.DrawString("المدفوع: " + paidText, bodyFont, brush, width - 8, y, right); y += 20;
+            // طباعة إجمالي المشتريات
+            g.DrawString("إجمالي المشتريات: " + totalVal.ToString("N2"), textFont, black, new RectangleF(left, y, width, 24), sfRight);
+            y += 24;
 
-            string remLabel = (comboBox1.Text == "آجل") ? "المتبقي (آجل): " : "المتبقي: ";
-            g.DrawString(remLabel + textRemaining.Text, headerFont, brush, width - 8, y, right); y += 28;
-
-            g.DrawString("شكراً لتسوقكم من فن الحلويات!", headerFont, brush, width / 2, y, center);
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            // نافذة سريعة لتسجيل الأصناف أو الحشوات غير المتوفرة التي يطلبها الزبائن
-            Form prompt = new Form()
+            // طباعة الخصم فقط إذا كان أكبر من صفر
+            if (discVal > 0)
             {
-                Width = 400,
-                Height = 190,
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                Text = "تسجيل صنف غير متوفر (نواقص)",
-                StartPosition = FormStartPosition.CenterScreen,
-                RightToLeft = RightToLeft.Yes,
-                RightToLeftLayout = true
-            };
-
-            Label lbl = new Label() { Left = 20, Top = 15, Width = 340, Text = "اكتب اسم الصنف أو الحشوة التي طلبها الزبون:" };
-            TextBox txtItem = new TextBox() { Left = 20, Top = 45, Width = 340, Font = new Font("Tahoma", 11) };
-            Button btnSave = new Button() { Text = "حفظ الطلب", Left = 140, Width = 110, Top = 90, Height = 35, BackColor = Color.SeaGreen, ForeColor = Color.White };
-
-            btnSave.Click += (s, ev) => { prompt.DialogResult = DialogResult.OK; prompt.Close(); };
-            prompt.AcceptButton = btnSave;
-
-            prompt.Controls.Add(lbl);
-            prompt.Controls.Add(txtItem);
-            prompt.Controls.Add(btnSave);
-
-            if (prompt.ShowDialog() == DialogResult.OK && !string.IsNullOrEmpty(txtItem.Text.Trim()))
-            {
-                try
-                {
-                    //حق الزر القائم الناقصه
-                    using (SqlConnection con = new SqlConnection(connectionString))
-                    using (SqlCommand cmd = new SqlCommand("sp_AddMissingItem", con))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@ItemName", txtItem.Text.Trim());
-                        cmd.Parameters.AddWithValue("@Notes", DBNull.Value);
-
-                        con.Open();
-                        cmd.ExecuteNonQuery();
-                    }
-                    MessageBox.Show("تم تسجيل الصنف في قائمة النواقص بنجاح.", "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("حدث خطأ أثناء الحفظ: " + ex.Message, "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                g.DrawString("الخصم: " + discVal.ToString("N2") + "%", textFont, black, new RectangleF(left, y, width, 24), sfRight);
+                y += 24;
             }
+
+            // طباعة الصافي النهائي والمبلغ المدفوع
+            g.DrawString("الصافي النهائي: " + netVal.ToString("N2"), headerFont, black, new RectangleF(left, y, width, 26), sfRight);
+            y += 26;
+
+            g.DrawString("المبلغ المدفوع: " + paidVal.ToString("N2"), textFont, black, new RectangleF(left, y, width, 24), sfRight);
+            y += 24;
+
+            // إذا كان المتبقي أكبر من صفر نطبعه باللون الأحمر ونكتب عليه "(دين)"
+            if (remVal > 0)
+            {
+                g.DrawString("المتبقي (دين): " + remVal.ToString("N2"), headerFont, Brushes.Red, new RectangleF(left, y, width, 26), sfRight);
+            }
+            else
+            {
+                g.DrawString("المتبقي: " + remVal.ToString("N2"), textFont, black, new RectangleF(left, y, width, 24), sfRight);
+            }
+
+            // رسالة شكر في أسفل الفاتورة
+            y += 38;
+            g.DrawString("شكراً لتعاملكم معنا", textFont, black, new RectangleF(left, y, width, 24), sfCenter);
         }
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
@@ -811,7 +866,24 @@ private void CalculateTotals()
                 e.SuppressKeyPress = true; // لمنع صوت التنبيه عند الضغط على Enter
             }
         }
+        void LoadCustBox() // جلب أسماء العملاء لقائمة المبيعات
+        {
+            SqlDataAdapter da = new SqlDataAdapter("SELECT CustID, CustName FROM Customers", connectionString);
+            DataTable dt = new DataTable();
+            da.Fill(dt);
+
+            cbCust.DataSource = dt; // ربط القائمة بالجدول
+            cbCust.DisplayMember = "CustName"; // الاسم اللي يظهر للمستخدم
+            cbCust.ValueMember = "CustID"; // الرقم المخفي للعميل
+            cbCust.SelectedIndex = -1; // بدون اختيار في البداية (عميل نقدي)
+        }
+
+        private void cbCust_DropDown(object sender, EventArgs e)
+        {
+            LoadCust();
+        }
     }
+
 
     }
     
